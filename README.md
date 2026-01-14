@@ -1,15 +1,31 @@
 # DocForge Research Library
 
-A CLI tool and Go library for managing research artifacts with full provenance tracking, versioning, and lineage detection.
+A CLI tool and Go library for managing research artifacts with full provenance tracking, versioning, quality scoring, and document monitoring.
 
 ## Features
 
+### Research Library
 - **Research Artifact Management**: Create, update, and organize research from web sources, documents, interviews, and observations
 - **Full-Text Search**: Find artifacts by keywords, tags, confidence levels, and date ranges using Bleve search
 - **Version History**: Track changes with automatic snapshots and unified diffs
 - **Lineage Tracking**: Link artifacts to document sections with drift detection
 - **Export/Import**: Share research across projects with conflict resolution
-- **Multiple Interfaces**: CLI, Go SDK, and AI agent tools
+
+### Quality Scoring
+- **Quality Assessment**: Score artifacts from 0.0 (verified false) to 1.0 (apodictically certain)
+- **Audit Trail**: Track score changes with reasons and assessor identity
+- **Quality Filtering**: Search and filter artifacts by quality score range
+
+### Document Monitoring
+- **Style Validation**: Check documents against configurable style rules with auto-fix
+- **Consistency Checking**: LLM-powered analysis of document-to-research alignment
+- **Coverage Reports**: Track which document sections have research backing
+- **Drift Detection**: Detect when research updates affect linked documents
+
+### Multiple Interfaces
+- Command-line interface (CLI)
+- Go SDK for programmatic access
+- AI agent tool definitions
 
 ## Installation
 
@@ -118,6 +134,96 @@ docforge-research links --artifact art-550e8400
 docforge-research links --doc my-design-doc
 ```
 
+### Quality Scores
+
+Assess the truthfulness of research artifacts on a scale from 0.0 to 1.0:
+
+```bash
+# Assign a quality score with reason
+docforge-research quality set art-550e8400 0.85 \
+  --reason "Verified against primary source" \
+  --assessor "reviewer@example.com"
+
+# View current quality score
+docforge-research quality show art-550e8400
+
+# View score history
+docforge-research quality history art-550e8400
+
+# Search by quality score
+docforge-research search "api design" --quality-min 0.7
+docforge-research search --quality-max 0.4  # Find low-quality for review
+```
+
+**Quality Score Scale:**
+
+| Score | Interpretation |
+|-------|----------------|
+| 0.9 - 1.0 | Apodictically certain (proven, undeniable) |
+| 0.7 - 0.9 | High confidence (well-verified) |
+| 0.5 - 0.7 | Moderate confidence (reasonable support) |
+| 0.3 - 0.5 | Low confidence (limited support) |
+| 0.1 - 0.3 | Very low confidence (questionable) |
+| 0.0 - 0.1 | Verified to be false or misleading |
+
+### Document Monitoring
+
+#### Style Validation
+
+```bash
+# Validate document style
+docforge-research validate docs/design.md
+
+# Auto-fix correctable violations
+docforge-research validate docs/design.md --fix
+
+# Use custom style config
+docforge-research validate docs/design.md --config team-standard
+```
+
+#### Consistency Checking
+
+Check if document content aligns with linked research (requires LLM API key):
+
+```bash
+# Set up LLM provider
+export ANTHROPIC_API_KEY=your-key-here
+
+# Check consistency
+docforge-research consistency docs/design.md
+
+# Check specific sections
+docforge-research consistency docs/design.md --sections "## Architecture,## Performance"
+```
+
+#### Coverage Reports
+
+```bash
+# Generate coverage report
+docforge-research coverage docs/design.md
+
+# Set minimum threshold
+docforge-research coverage docs/design.md --threshold 80
+
+# Show detailed breakdown
+docforge-research coverage docs/design.md --details
+```
+
+#### Drift Detection
+
+Detect when research artifacts are updated but linked documents haven't been reviewed:
+
+```bash
+# Check for drift
+docforge-research drift
+
+# Show only unacknowledged drift
+docforge-research drift --unacknowledged
+
+# Acknowledge drift after review
+docforge-research drift --acknowledge lnk-a1b2c3d4
+```
+
 ### Export and Import
 
 ```bash
@@ -144,6 +250,8 @@ docforge-research import --file colleague-research.json --conflict rename
 
 ### Commands
 
+#### Research Library
+
 | Command | Description |
 |---------|-------------|
 | `init` | Initialize the research library |
@@ -163,6 +271,25 @@ docforge-research import --file colleague-research.json --conflict rename
 | `import` | Import artifacts from JSON |
 | `info` | Show corpus statistics |
 | `completion` | Generate shell completions |
+
+#### Quality Scoring
+
+| Command | Description |
+|---------|-------------|
+| `quality set` | Assign or update quality score for an artifact |
+| `quality show` | Display current quality score |
+| `quality history` | View quality score change history |
+
+#### Document Monitoring
+
+| Command | Description |
+|---------|-------------|
+| `validate` | Check document against style rules |
+| `consistency` | Check document-to-research consistency |
+| `coverage` | Generate research coverage report |
+| `drift` | Detect and manage research drift |
+| `style init` | Initialize custom style configuration |
+| `style show` | Display current style rules |
 
 ### Shell Completions
 
@@ -236,14 +363,33 @@ func main() {
         log.Fatal(err)
     }
     fmt.Printf("Linked: %s\n", link.ID)
+
+    // Set quality score
+    scoreResult, err := client.SetQualityScore(ctx, research.SetQualityScoreInput{
+        ArtifactID: artifact.ID,
+        Score:      0.85,
+        Reason:     "Verified against official documentation",
+        Assessor:   "reviewer@example.com",
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Quality score set: %.2f\n", scoreResult.Score)
+
+    // Get quality score
+    score, err := client.GetQualityScore(ctx, artifact.ID)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("Current score: %.2f by %s\n", score.Value, score.Assessor)
 }
 ```
 
 ## AI Agent Tools
 
-The library provides tool definitions for AI agent integration. See `tools/agent/research-tools.json` for the full schema.
+The library provides tool definitions for AI agent integration. See `tools/agent/` for full schemas.
 
-Available tools:
+### Research Tools (`research-tools.json`)
 - `create_artifact` - Create a new research artifact
 - `get_artifact` - Retrieve an artifact by ID
 - `search_artifacts` - Search with filters
@@ -257,6 +403,20 @@ Available tools:
 - `get_corpus_info` - Get corpus statistics
 - `export_artifacts` - Export to JSON
 - `import_artifacts` - Import from JSON
+
+### Quality Tools (`quality-tools.json`)
+- `set_quality_score` - Assign or update quality score
+- `get_quality_score` - Retrieve current quality score
+- `get_quality_history` - Get score change history
+- `search_by_quality` - Search artifacts by quality range
+- `get_quality_summary` - Get library-wide quality statistics
+
+### Document Agent Tools (`agent-tools.json`)
+- `document_validate_style` - Validate document style
+- `document_check_consistency` - Check research consistency
+- `document_get_coverage` - Get coverage report
+- `document_get_drift` - Check for research drift
+- `document_acknowledge_drift` - Acknowledge reviewed drift
 
 ## Data Model
 
@@ -288,6 +448,17 @@ Available tools:
 - `contradicts` - Artifact contradicts the document claim
 - `related` - General relationship
 
+### Quality Score
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `value` | float64 | Score between 0.0 and 1.0 |
+| `assessor` | string | Who assigned the score |
+| `timestamp` | timestamp | When score was assigned |
+| `reason` | string | Explanation for the score |
+
+Quality scores are stored with full history - every change is recorded with the previous score, new score, reason, and assessor.
+
 ## Storage
 
 The library uses file-system storage in `.docforge/`:
@@ -297,12 +468,18 @@ The library uses file-system storage in `.docforge/`:
 ├── artifacts/
 │   └── art-xxxxxxxx/
 │       ├── artifact.json      # Current artifact state
+│       ├── quality.json       # Quality score and history
 │       └── versions/
 │           ├── 1.json         # Version snapshots
 │           ├── 2.json
 │           └── ...
 ├── links/
 │   └── links.json             # All document links
+├── reports/
+│   ├── coverage/              # Coverage reports
+│   └── consistency/           # Consistency reports
+├── style/
+│   └── configs/               # Custom style configurations
 └── index/                     # Bleve search index
 ```
 
