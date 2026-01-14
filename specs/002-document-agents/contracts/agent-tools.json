@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocForge Document Monitoring Agent Tools",
+  "description": "AI agent tool definitions for document style validation, consistency checking, drift detection, and coverage reporting",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "document_validate_style",
+      "description": "Validate a markdown document against style rules. Returns style violations with suggestions for fixing them. Use this before publishing or reviewing documents to ensure they meet style guidelines.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the markdown document to validate"
+          },
+          "config_name": {
+            "type": "string",
+            "description": "Name of style configuration to use (default: 'default')"
+          },
+          "min_severity": {
+            "type": "string",
+            "enum": ["error", "warning", "info"],
+            "description": "Minimum severity level to report (default: warning)"
+          },
+          "rules": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Specific rule IDs to check (empty = all rules)"
+          },
+          "auto_fix": {
+            "type": "boolean",
+            "description": "Automatically fix violations where possible (default: false)"
+          }
+        },
+        "required": ["document_path"]
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "document_path": {"type": "string"},
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {"type": "integer"},
+                "column": {"type": "integer"},
+                "section": {"type": "string"},
+                "rule_id": {"type": "string"},
+                "severity": {"type": "string"},
+                "message": {"type": "string"},
+                "suggestion": {"type": "string"},
+                "auto_fixable": {"type": "boolean"}
+              }
+            }
+          },
+          "fixed_count": {"type": "integer", "description": "Number of violations auto-fixed"},
+          "summary": {
+            "type": "object",
+            "properties": {
+              "errors": {"type": "integer"},
+              "warnings": {"type": "integer"},
+              "info": {"type": "integer"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "document_check_consistency",
+      "description": "Check if document sections are consistent with linked research artifacts. Uses LLM to analyze semantic consistency. Use this to verify claims in documents are supported by research.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the markdown document to check"
+          },
+          "sections": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Specific section refs to check (empty = all sections)"
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Minimum consistency score (0.0-1.0, default: 0.7)"
+          },
+          "include_uncovered": {
+            "type": "boolean",
+            "description": "Include sections with no linked research (default: false)"
+          }
+        },
+        "required": ["document_path"]
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "document_path": {"type": "string"},
+          "overall_score": {"type": "number", "description": "Overall consistency score 0-1"},
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "section_ref": {"type": "string"},
+                "linked_artifacts": {"type": "array", "items": {"type": "string"}},
+                "consistency_score": {"type": "number"},
+                "status": {"type": "string", "enum": ["consistent", "warning", "inconsistent", "uncovered"]},
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {"type": "string", "enum": ["contradiction", "outdated", "unsupported", "conflict"]},
+                      "severity": {"type": "string"},
+                      "document_excerpt": {"type": "string"},
+                      "research_excerpt": {"type": "string"},
+                      "explanation": {"type": "string"},
+                      "artifact_id": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "document_get_drift",
+      "description": "Get drift detection status showing documents affected by updated research. Use this to find documents that may need review due to research changes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Filter to specific document (optional)"
+          },
+          "artifact_id": {
+            "type": "string",
+            "description": "Filter to specific artifact (optional)"
+          },
+          "unacknowledged_only": {
+            "type": "boolean",
+            "description": "Show only unacknowledged drift (default: true)"
+          },
+          "max_age": {
+            "type": "string",
+            "description": "Filter by age, e.g., '24h', '7d' (optional)"
+          }
+        },
+        "required": []
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "link_id": {"type": "string"},
+                "artifact_id": {"type": "string"},
+                "artifact_version": {"type": "integer"},
+                "document_path": {"type": "string"},
+                "section_ref": {"type": "string"},
+                "detected_at": {"type": "string", "format": "date-time"},
+                "acknowledged_at": {"type": "string", "format": "date-time"}
+              }
+            }
+          },
+          "unacknowledged_count": {"type": "integer"},
+          "acknowledged_count": {"type": "integer"}
+        }
+      }
+    },
+    {
+      "name": "document_acknowledge_drift",
+      "description": "Acknowledge drift for a document or specific link. Use this after reviewing and updating a document to clear drift warnings.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "description": "Specific link ID to acknowledge"
+          },
+          "document_path": {
+            "type": "string",
+            "description": "Acknowledge all drift for a document (alternative to link_id)"
+          },
+          "acknowledged_by": {
+            "type": "string",
+            "description": "User or system acknowledging the drift"
+          }
+        },
+        "required": []
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "acknowledged_count": {"type": "integer"},
+          "links_acknowledged": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    {
+      "name": "document_get_coverage",
+      "description": "Generate a research coverage report for a document showing which sections are backed by research. Use this to identify gaps in documentation that need research support.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the markdown document"
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Coverage threshold percentage (default: no threshold)"
+          },
+          "max_depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6,
+            "description": "Maximum heading depth to analyze (default: 3)"
+          }
+        },
+        "required": ["document_path"]
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "document_path": {"type": "string"},
+          "total_sections": {"type": "integer"},
+          "covered_sections": {"type": "integer"},
+          "coverage_percentage": {"type": "number"},
+          "threshold": {"type": "number"},
+          "threshold_met": {"type": "boolean"},
+          "uncovered_sections": {"type": "array", "items": {"type": "string"}},
+          "section_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "section_ref": {"type": "string"},
+                "depth": {"type": "integer"},
+                "is_covered": {"type": "boolean"},
+                "coverage_source": {"type": "string", "enum": ["direct", "inherited", "none"]},
+                "linked_artifact_count": {"type": "integer"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "document_style_list_rules",
+      "description": "List available style rules and their current configuration. Use this to understand what style checks are available.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config_name": {
+            "type": "string",
+            "description": "Name of style configuration (default: 'default')"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["structural", "formatting", "links", "language"],
+            "description": "Filter by rule category (optional)"
+          },
+          "enabled_only": {
+            "type": "boolean",
+            "description": "Show only enabled rules (default: false)"
+          }
+        },
+        "required": []
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "config_name": {"type": "string"},
+          "config_version": {"type": "string"},
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "name": {"type": "string"},
+                "description": {"type": "string"},
+                "category": {"type": "string"},
+                "enabled": {"type": "boolean"},
+                "severity": {"type": "string"},
+                "auto_fixable": {"type": "boolean"},
+                "options": {"type": "object"}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

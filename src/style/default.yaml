@@ -1,0 +1,89 @@
+version: "1.0.0"
+name: default
+rules:
+  - id: heading-hierarchy
+    name: Heading Hierarchy
+    description: Headings must not skip levels (e.g., H1 to H3)
+    category: structural
+    enabled: true
+    severity: error
+    autoFixable: false
+
+  - id: broken-links
+    name: Broken Links
+    description: All links must resolve to existing files or valid URLs
+    category: links
+    enabled: true
+    severity: error
+    options:
+      check_external: false
+      check_internal: true
+    autoFixable: false
+
+  - id: list-formatting
+    name: List Formatting
+    description: Lists must use consistent markers
+    category: formatting
+    enabled: true
+    severity: warning
+    options:
+      unordered_marker: "-"
+    autoFixable: true
+
+  - id: code-block-language
+    name: Code Block Language
+    description: Fenced code blocks must specify a language
+    category: formatting
+    enabled: true
+    severity: warning
+    options:
+      default_language: text
+    autoFixable: true
+
+  - id: max-line-length
+    name: Maximum Line Length
+    description: Lines should not exceed the configured character limit
+    category: formatting
+    enabled: true
+    severity: warning
+    options:
+      limit: 120
+      ignore_code_blocks: true
+      ignore_tables: true
+      ignore_urls: true
+    autoFixable: true
+
+  - id: terminology-consistency
+    name: Terminology Consistency
+    description: Terms should be used consistently throughout the document
+    category: language
+    enabled: true
+    severity: info
+    options:
+      terms:
+        API: [api, Api]
+        ID: [id, Id]
+        URL: [url, Url]
+        HTTP: [http, Http]
+    autoFixable: false
+
+  - id: passive-voice
+    name: Passive Voice
+    description: Flag excessive use of passive voice
+    category: language
+    enabled: true
+    severity: info
+    options:
+      threshold: 0.2
+      flag_individual: true
+    autoFixable: false
+
+  - id: sentence-length
+    name: Sentence Length
+    description: Flag overly long sentences
+    category: language
+    enabled: true
+    severity: info
+    options:
+      max_words: 40
+    autoFixable: false

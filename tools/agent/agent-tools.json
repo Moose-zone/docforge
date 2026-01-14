@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "docforge-agents",
+  "description": "Document monitoring agent tools for DocForge",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "validate_document",
+      "description": "Validate a document against style rules and return violations with suggestions",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the markdown document to validate"
+          },
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID (default: use default config)"
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Specific rule IDs to run (empty = all enabled rules)"
+          },
+          "min_severity": {
+            "type": "string",
+            "enum": ["info", "warning", "error"],
+            "description": "Minimum severity to report"
+          }
+        },
+        "required": ["document_path"]
+      }
+    },
+    {
+      "name": "autofix_document",
+      "description": "Automatically fix style violations that have auto-fix support",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the markdown document to fix"
+          },
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID (default: use default config)"
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Specific rule IDs to apply fixes for"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false,
+            "description": "Preview fixes without modifying the file"
+          }
+        },
+        "required": ["document_path"]
+      }
+    },
+    {
+      "name": "check_consistency",
+      "description": "Check document consistency against linked research artifacts using LLM analysis",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the document to check"
+          },
+          "sections": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Specific section references to check (empty = all sections)"
+          },
+          "llm_provider": {
+            "type": "string",
+            "enum": ["anthropic", "openai"],
+            "description": "LLM provider to use for analysis"
+          },
+          "model": {
+            "type": "string",
+            "description": "Specific model to use (e.g., claude-3-5-sonnet-20241022, gpt-4)"
+          }
+        },
+        "required": ["document_path"]
+      }
+    },
+    {
+      "name": "detect_drift",
+      "description": "Scan for drift between research artifacts and linked documents",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Filter drift to a specific document"
+          },
+          "artifact_id": {
+            "type": "string",
+            "description": "Filter drift to a specific artifact"
+          },
+          "include_acknowledged": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include drift records that have been acknowledged"
+          }
+        }
+      }
+    },
+    {
+      "name": "acknowledge_drift",
+      "description": "Mark a drift record as acknowledged (reviewed and accepted)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "description": "Link ID of the drift record to acknowledge"
+          },
+          "acknowledged_by": {
+            "type": "string",
+            "description": "Name or identifier of who acknowledged the drift"
+          }
+        },
+        "required": ["link_id", "acknowledged_by"]
+      }
+    },
+    {
+      "name": "get_drift_status",
+      "description": "Get current drift status summary",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_coverage_report",
+      "description": "Generate a research coverage report for a document",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_path": {
+            "type": "string",
+            "description": "Path to the document"
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Minimum coverage percentage threshold for warnings"
+          },
+          "include_inherited": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include coverage inherited from parent sections"
+          }
+        },
+        "required": ["document_path"]
+      }
+    },
+    {
+      "name": "get_style_config",
+      "description": "Retrieve a style configuration by ID",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID (empty = default)"
+          }
+        }
+      }
+    },
+    {
+      "name": "save_style_config",
+      "description": "Save a style configuration",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "description": "Style configuration object",
+            "properties": {
+              "id": {"type": "string"},
+              "name": {"type": "string"},
+              "version": {"type": "string"},
+              "extends": {"type": "string"},
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {"type": "string"},
+                    "category": {"type": "string"},
+                    "severity": {"type": "string"},
+                    "enabled": {"type": "boolean"},
+                    "options": {"type": "object"}
+                  }
+                }
+              }
+            },
+            "required": ["name", "version", "rules"]
+          }
+        },
+        "required": ["config"]
+      }
+    },
+    {
+      "name": "list_style_configs",
+      "description": "List all available style configurations",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "create_style_config",
+      "description": "Create a new style configuration with default rules",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name for the new configuration"
+          },
+          "extend_from": {
+            "type": "string",
+            "description": "Parent configuration ID to extend from"
+          }
+        },
+        "required": ["name"]
+      }
+    },
+    {
+      "name": "export_style_config",
+      "description": "Export a style configuration as YAML",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID (empty = default)"
+          }
+        }
+      }
+    },
+    {
+      "name": "import_style_config",
+      "description": "Import a style configuration from YAML",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "yaml_content": {
+            "type": "string",
+            "description": "YAML content of the style configuration"
+          }
+        },
+        "required": ["yaml_content"]
+      }
+    },
+    {
+      "name": "enable_rule",
+      "description": "Enable a specific rule in a style configuration",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID"
+          },
+          "rule_id": {
+            "type": "string",
+            "description": "Rule ID to enable"
+          }
+        },
+        "required": ["config_id", "rule_id"]
+      }
+    },
+    {
+      "name": "disable_rule",
+      "description": "Disable a specific rule in a style configuration",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID"
+          },
+          "rule_id": {
+            "type": "string",
+            "description": "Rule ID to disable"
+          }
+        },
+        "required": ["config_id", "rule_id"]
+      }
+    },
+    {
+      "name": "set_rule_severity",
+      "description": "Set the severity level for a rule",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "config_id": {
+            "type": "string",
+            "description": "Style configuration ID"
+          },
+          "rule_id": {
+            "type": "string",
+            "description": "Rule ID"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["info", "warning", "error"],
+            "description": "New severity level"
+          }
+        },
+        "required": ["config_id", "rule_id", "severity"]
+      }
+    }
+  ]
+}

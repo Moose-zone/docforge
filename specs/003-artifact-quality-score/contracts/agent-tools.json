@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "docforge-quality",
+  "description": "Quality score tools for research artifacts",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "set_quality_score",
+      "description": "Assign or update the quality score for a research artifact. Score ranges from 0.0 (verified false) to 1.0 (apodictically certain).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "description": "Artifact ID (format: art-XXXXXXXX)",
+            "pattern": "^art-[a-f0-9]{8}$"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Quality score between 0.0 and 1.0"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Explanation for this quality assessment (recommended)"
+          },
+          "assessor": {
+            "type": "string",
+            "description": "Identity of who is making this assessment"
+          }
+        },
+        "required": ["artifact_id", "score"]
+      }
+    },
+    {
+      "name": "get_quality_score",
+      "description": "Get the current quality score for an artifact. Returns null if the artifact has not been assessed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "description": "Artifact ID (format: art-XXXXXXXX)",
+            "pattern": "^art-[a-f0-9]{8}$"
+          }
+        },
+        "required": ["artifact_id"]
+      }
+    },
+    {
+      "name": "get_quality_history",
+      "description": "Get the complete history of quality score changes for an artifact, including who made each change and why.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "description": "Artifact ID (format: art-XXXXXXXX)",
+            "pattern": "^art-[a-f0-9]{8}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum number of history entries to return (default: all)"
+          }
+        },
+        "required": ["artifact_id"]
+      }
+    },
+    {
+      "name": "search_by_quality",
+      "description": "Search for artifacts filtered by quality score range.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "min_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Minimum quality score (inclusive)"
+          },
+          "max_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Maximum quality score (inclusive)"
+          },
+          "include_unassessed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include artifacts without quality scores in results"
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional text query to combine with quality filter"
+          },
+          "tags": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Optional tags to filter by (AND logic)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Maximum number of results to return"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_quality_summary",
+      "description": "Get a summary of quality score distribution across all artifacts in the library.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}
