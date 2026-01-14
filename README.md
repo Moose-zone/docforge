@@ -31,21 +31,21 @@ A CLI tool and Go library for managing research artifacts with full provenance t
 
 ### Pre-built Binaries
 
-Download from the [releases page](https://github.com/docforge/research/releases) or use:
+Download from the [releases page](https://github.com/Moose-zone/docforge/releases) or use:
 
 ```bash
 # Linux (amd64)
-curl -L -o docforge-research https://github.com/docforge/research/releases/latest/download/docforge-research-linux-amd64
+curl -L -o docforge-research https://github.com/Moose-zone/docforge/releases/latest/download/docforge-research-linux-amd64
 chmod +x docforge-research
 sudo mv docforge-research /usr/local/bin/
 
 # macOS (Apple Silicon)
-curl -L -o docforge-research https://github.com/docforge/research/releases/latest/download/docforge-research-darwin-arm64
+curl -L -o docforge-research https://github.com/Moose-zone/docforge/releases/latest/download/docforge-research-darwin-arm64
 chmod +x docforge-research
 sudo mv docforge-research /usr/local/bin/
 
 # macOS (Intel)
-curl -L -o docforge-research https://github.com/docforge/research/releases/latest/download/docforge-research-darwin-amd64
+curl -L -o docforge-research https://github.com/Moose-zone/docforge/releases/latest/download/docforge-research-darwin-amd64
 chmod +x docforge-research
 sudo mv docforge-research /usr/local/bin/
 ```
@@ -55,8 +55,8 @@ sudo mv docforge-research /usr/local/bin/
 Requires Go 1.22+:
 
 ```bash
-git clone https://github.com/docforge/research.git
-cd research
+git clone https://github.com/Moose-zone/docforge.git
+cd docforge
 make build
 # Binary is in bin/docforge-research
 ```
@@ -64,7 +64,7 @@ make build
 ### As Go Library
 
 ```bash
-go get github.com/docforge/research
+go get github.com/Moose-zone/docforge
 ```
 
 ## Quick Start
@@ -314,7 +314,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/docforge/research/pkg/research"
+    "github.com/Moose-zone/docforge/pkg/research"
 )
 
 func main() {
