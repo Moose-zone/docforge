@@ -19,6 +19,10 @@ const (
 	ConfigsDirName = "configs"
 	DriftDirName   = "drift"
 	ReportsDirName = "reports"
+	// New directories for PR/FAQ workflow (004-prfaq-workflow)
+	PromptsDirName    = "prompts"
+	SessionsDirName   = "sessions"
+	DocumentsDirName  = "documents"
 )
 
 // Paths holds the resolved paths for storage directories.
@@ -33,6 +37,10 @@ type Paths struct {
 	Configs string
 	Drift   string
 	Reports string
+	// New paths for PR/FAQ workflow (004-prfaq-workflow)
+	Prompts   string
+	Sessions  string
+	Documents string
 }
 
 // NewPaths creates a new Paths instance rooted at the given base directory.
@@ -49,6 +57,10 @@ func NewPaths(baseDir string) *Paths {
 		Configs:   filepath.Join(styleDir, ConfigsDirName),
 		Drift:     filepath.Join(root, DriftDirName),
 		Reports:   filepath.Join(root, ReportsDirName),
+		// PR/FAQ workflow paths
+		Prompts:   filepath.Join(root, PromptsDirName),
+		Sessions:  filepath.Join(root, SessionsDirName),
+		Documents: filepath.Join(root, DocumentsDirName),
 	}
 }
 
@@ -66,6 +78,10 @@ func (p *Paths) EnsureDirectories() error {
 		p.Reports,
 		filepath.Join(p.Reports, "consistency"),
 		filepath.Join(p.Reports, "coverage"),
+		// PR/FAQ workflow directories
+		p.Prompts,
+		p.Sessions,
+		p.Documents,
 	}
 
 	for _, dir := range dirs {
@@ -121,4 +137,23 @@ func (p *Paths) QualityPath(artifactID string) string {
 func (p *Paths) Exists() bool {
 	_, err := os.Stat(p.Root)
 	return err == nil
+}
+
+// =========================================================================
+// PR/FAQ Workflow Paths (004-prfaq-workflow)
+// =========================================================================
+
+// PromptPath returns the path for a writing prompt JSON file.
+func (p *Paths) PromptPath(id string) string {
+	return filepath.Join(p.Prompts, id+".json")
+}
+
+// SessionPath returns the path for a workflow session JSON file.
+func (p *Paths) SessionPath(id string) string {
+	return filepath.Join(p.Sessions, id+".json")
+}
+
+// DocumentPath returns the path for a PR/FAQ document JSON file.
+func (p *Paths) DocumentPath(id string) string {
+	return filepath.Join(p.Documents, id+".json")
 }

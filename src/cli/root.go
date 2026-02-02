@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 
+	"github.com/docforge/research/src/cli/workflow"
 	"github.com/spf13/cobra"
 )
 
@@ -44,6 +45,9 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "text", "Output format: text, json")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "Enable verbose output")
 	rootCmd.PersistentFlags().StringVarP(&baseDir, "dir", "d", ".", "Base directory for .docforge storage")
+
+	// Register PR/FAQ workflow commands
+	rootCmd.AddCommand(workflow.GetPRFAQCmd())
 }
 
 // GetOutputFormat returns the current output format.
