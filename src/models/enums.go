@@ -206,3 +206,96 @@ func (s CoverageSource) IsValid() bool {
 	}
 	return false
 }
+
+// =========================================================================
+// PR/FAQ Workflow Enums (004-prfaq-workflow)
+// =========================================================================
+
+// WorkflowStage represents the current stage of the PR/FAQ generation workflow.
+type WorkflowStage string
+
+const (
+	// WorkflowStagePromptAnalysis indicates the workflow is analyzing the input prompt.
+	WorkflowStagePromptAnalysis WorkflowStage = "prompt_analysis"
+	// WorkflowStageResearchPlan indicates the workflow is planning research topics.
+	WorkflowStageResearchPlan WorkflowStage = "research_plan"
+	// WorkflowStageResearchGather indicates the workflow is gathering research via web search.
+	WorkflowStageResearchGather WorkflowStage = "research_gather"
+	// WorkflowStageResearchScore indicates the workflow is scoring research artifacts.
+	WorkflowStageResearchScore WorkflowStage = "research_score"
+	// WorkflowStageDocumentBuild indicates the workflow is building PR/FAQ sections.
+	WorkflowStageDocumentBuild WorkflowStage = "document_build"
+	// WorkflowStageCitationGen indicates the workflow is generating the citations page.
+	WorkflowStageCitationGen WorkflowStage = "citation_gen"
+	// WorkflowStageComplete indicates the workflow finished successfully.
+	WorkflowStageComplete WorkflowStage = "complete"
+	// WorkflowStageFailed indicates the workflow failed with an error.
+	WorkflowStageFailed WorkflowStage = "failed"
+)
+
+// IsValid checks if the workflow stage is a valid value.
+func (s WorkflowStage) IsValid() bool {
+	switch s {
+	case WorkflowStagePromptAnalysis, WorkflowStageResearchPlan, WorkflowStageResearchGather,
+		WorkflowStageResearchScore, WorkflowStageDocumentBuild, WorkflowStageCitationGen,
+		WorkflowStageComplete, WorkflowStageFailed:
+		return true
+	}
+	return false
+}
+
+// PRFAQSection identifies sections of the PR/FAQ document.
+type PRFAQSection string
+
+const (
+	// PRFAQSectionHeadline is the main headline of the press release.
+	PRFAQSectionHeadline PRFAQSection = "headline"
+	// PRFAQSectionSubheadline is the secondary headline.
+	PRFAQSectionSubheadline PRFAQSection = "subheadline"
+	// PRFAQSectionSummary is the executive summary paragraph.
+	PRFAQSectionSummary PRFAQSection = "summary"
+	// PRFAQSectionProblem describes the customer problem being solved.
+	PRFAQSectionProblem PRFAQSection = "problem"
+	// PRFAQSectionSolution describes how the product/feature solves the problem.
+	PRFAQSectionSolution PRFAQSection = "solution"
+	// PRFAQSectionQuote is a fictional customer quote.
+	PRFAQSectionQuote PRFAQSection = "customer_quote"
+	// PRFAQSectionCTA is the call to action for the reader.
+	PRFAQSectionCTA PRFAQSection = "call_to_action"
+	// PRFAQSectionFAQ represents the FAQ section.
+	PRFAQSectionFAQ PRFAQSection = "faq"
+	// PRFAQSectionCitations is the citations/references section.
+	PRFAQSectionCitations PRFAQSection = "citations"
+)
+
+// IsValid checks if the PR/FAQ section is a valid value.
+func (s PRFAQSection) IsValid() bool {
+	switch s {
+	case PRFAQSectionHeadline, PRFAQSectionSubheadline, PRFAQSectionSummary,
+		PRFAQSectionProblem, PRFAQSectionSolution, PRFAQSectionQuote,
+		PRFAQSectionCTA, PRFAQSectionFAQ, PRFAQSectionCitations:
+		return true
+	}
+	return false
+}
+
+// ClaimVerification represents the verification status of a claim against research.
+type ClaimVerification string
+
+const (
+	// ClaimVerified indicates the claim is supported by research.
+	ClaimVerified ClaimVerification = "verified"
+	// ClaimUnverified indicates no supporting research was found.
+	ClaimUnverified ClaimVerification = "unverified"
+	// ClaimConflicted indicates research sources conflict on this claim.
+	ClaimConflicted ClaimVerification = "conflicted"
+)
+
+// IsValid checks if the claim verification status is a valid value.
+func (v ClaimVerification) IsValid() bool {
+	switch v {
+	case ClaimVerified, ClaimUnverified, ClaimConflicted:
+		return true
+	}
+	return false
+}
